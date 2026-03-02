@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>ตรวจสอบแฮนด์ลิฟท์ - AAM</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800;900&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root {
+    --navy: #0f172a;
+    --blue-dark: #1e3a8a;
+    --blue: #1d4ed8;
+    --blue-mid: #2563eb;
+    --blue-light: #3b82f6;
+    --sky: #eff6ff;
+    --green: #16a34a;
+    --green-bg: #dcfce7;
+    --red: #dc2626;
+    --red-bg: #fee2e2;
+    --amber: #d97706;
+    --amber-bg: #fef9c3;
+    --gray-50: #f8fafc;
+    --gray-100: #f1f5f9;
+    --gray-200: #e2e8f0;
+    --gray-400: #94a3b8;
+    --gray-500: #64748b;
+    --gray-700: #334155;
+    --gray-900: #0f172a;
+    --radius: 14px;
+    --radius-sm: 9px;
+    --shadow: 0 2px 12px rgba(0,0,0,0.07);
+    --shadow-md: 0 8px 28px rgba(0,0,0,0.12);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Sarabun', sans-serif;
+    background: #e8eef7;
+    min-height: 100vh;
+    color: var(--gray-900);
+  }
+  .app-wrapper {
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    background: var(--gray-100);
+    position: relative;
+    box-shadow: 0 0 60px rgba(0,0,0,0.15);
+  }
+
+  /* ===== HEADER ===== */
+  .app-header {
+    background: linear-gradient(160deg, var(--navy) 0%, var(--blue-dark) 55%, var(--blue) 100%);
+    position: sticky; top: 0; z-index: 200;
+    box-shadow: 0 4px 20px rgba(15,23,42,0.4);
+  }
+  .header-inner {
+    padding: 14px 18px 0;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .header-logo {
+    width: 46px; height: 46px;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; flex-shrink: 0;
+  }
+  .header-title { color: #fff; font-weight: 800; font-size: 17px; line-height: 1.2; }
+  .header-sub { color: #93c5fd; font-size: 11px; margin-top: 2px; }
+  .header-nav {
+    display: flex; gap: 4px; padding: 12px 18px 0;
+    overflow-x: auto; -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .header-nav::-webkit-scrollbar { display: none; }
+  .nav-btn {
+    padding: 8px 18px;
+    border-radius: 20px; border: none; cursor: pointer;
+    font-weight: 700; font-size: 13px;
+    font-family: 'Sarabun', sans-serif;
+    transition: all 0.2s; white-space: nowrap;
+    background: rgba(255,255,255,0.1); color: #93c5fd;
+  }
+  .nav-btn.active {
+    background: #fff; color: var(--blue-dark);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+  }
+  .header-bar { height: 14px; }
+
+  /* ===== PAGES ===== */
+  .page { display: none; padding: 16px 16px 90px; animation: fadeIn 0.25s ease; }
+  .page.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  /* ===== CARDS ===== */
+  .card {
+    background: #fff; border-radius: var(--radius);
+    padding: 20px; margin-bottom: 12px;
+    box-shadow: var(--shadow); border: 1px solid var(--gray-200);
+  }
+  .section-title {
+    font-size: 14px; font-weight: 800; color: var(--gray-900);
+    border-left: 4px solid var(--blue); padding-left: 10px;
+    margin-bottom: 14px;
+  }
+
+  /* ===== STATS GRID ===== */
+  .stats-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 10px; margin-bottom: 12px;
+  }
+  .stat-card {
+    border-radius: 14px; padding: 14px 16px;
+    border: 1px solid transparent;
+  }
+  .stat-card .stat-icon { font-size: 22px; margin-bottom: 4px; }
+  .stat-card .stat-num { font-size: 30px; font-weight: 900; line-height: 1; }
+  .stat-card .stat-label { font-size: 11px; color: var(--gray-500); font-weight: 600; margin-top: 3px; }
+
+  /* ===== BUTTONS ===== */
+  .btn {
+    display: block; width: 100%; padding: 14px;
+    border: none; border-radius: var(--radius);
+    font-size: 15px; font-weight: 800; cursor: pointer;
+    font-family: 'Sarabun', sans-serif;
+    transition: all 0.2s; letter-spacing: 0.3px;
+    color: #fff;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--blue-dark), var(--blue-mid));
+    box-shadow: 0 6px 20px rgba(29,78,216,0.35);
+    font-size: 17px; padding: 16px;
+  }
+  .btn-success {
+    background: linear-gradient(135deg, #15803d, var(--green));
+    box-shadow: 0 6px 20px rgba(21,128,61,0.3);
+  }
+  .btn-danger { background: #ef4444; }
+  .btn-purple { background: linear-gradient(135deg, #6d28d9, #8b5cf6); }
+  .btn-outline {
+    background: #fff; color: var(--gray-700);
+    border: 2px solid var(--gray-200); box-shadow: none;
+  }
+  .btn-sm {
+    width: auto; padding: 6px 14px; font-size: 12px;
+    border-radius: 8px; font-weight: 700;
+  }
+  .btn-row { display: flex; gap: 8px; }
+  .btn-row .btn { flex: 1; }
+
+  /* ===== FORM ===== */
+  input, textarea, select {
+    width: 100%; padding: 11px 14px;
+    border: 2px solid var(--gray-200); border-radius: var(--radius-sm);
+    font-size: 14px; font-family: 'Sarabun', sans-serif;
+    outline: none; transition: border-color 0.2s; background: #fff;
+    color: var(--gray-900);
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--blue-light); }
+  textarea { resize: vertical; }
+  .form-group { margin-bottom: 10px; }
+  .form-label { font-size: 12px; font-weight: 700; color: var(--gray-500); margin-bottom: 5px; display: block; }
+
+  /* ===== CHECKLIST ===== */
+  .check-header {
+    display: flex; justify-content: space-between;
+    align-items: center; margin-bottom: 6px;
+    padding: 0 4px;
+  }
+  .check-col-labels {
+    display: flex; gap: 6px;
+  }
+  .check-col-label {
+    font-size: 12px; font-weight: 800;
+    width: 62px; text-align: center;
+  }
+  .check-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 10px;
+    border-radius: 10px;
+    margin-bottom: 4px; transition: background 0.15s;
+  }
+  .check-row:nth-child(even) { background: var(--gray-50); }
+  .check-label { font-size: 13.5px; color: var(--gray-700); flex: 1; }
+  .check-btns { display: flex; gap: 6px; }
+  .check-btn {
+    width: 62px; padding: 7px 0;
+    border-radius: 8px; border: 2px solid var(--gray-200);
+    cursor: pointer; font-weight: 800; font-size: 14px;
+    font-family: 'Sarabun', sans-serif;
+    text-align: center; transition: all 0.15s;
+    background: #fff; color: var(--gray-400);
+  }
+  .check-btn.active-ok {
+    border-color: var(--green); background: var(--green-bg);
+    color: var(--green);
+  }
+  .check-btn.active-bad {
+    border-color: var(--red); background: var(--red-bg);
+    color: var(--red);
+  }
+
+  /* ===== PALLET BADGE ===== */
+  .pallet-badge {
+    display: inline-block;
+    background: var(--blue-dark); color: #fff;
+    padding: 6px 18px; border-radius: 20px;
+    font-weight: 800; font-family: 'JetBrains Mono', monospace;
+    font-size: 15px;
+  }
+
+  /* ===== STATUS BADGE ===== */
+  .status-badge {
+    display: inline-block; padding: 4px 14px;
+    border-radius: 8px; font-size: 12px; font-weight: 800;
+  }
+  .status-ok { background: var(--green-bg); color: var(--green); }
+  .status-bad { background: var(--red-bg); color: var(--red); }
+  .status-wait { background: var(--amber-bg); color: var(--amber); }
+
+  /* ===== HISTORY ITEM ===== */
+  .history-item {
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px; margin-bottom: 10px;
+    background: #fff; cursor: pointer;
+    transition: all 0.15s; box-shadow: var(--shadow);
+  }
+  .history-item:hover { border-color: #93c5fd; transform: translateY(-1px); }
+  .history-top {
+    display: flex; justify-content: space-between;
+    align-items: center; margin-bottom: 8px;
+  }
+  .history-meta {
+    display: flex; gap: 14px; margin-bottom: 8px;
+  }
+  .history-meta-item .meta-key {
+    font-size: 10px; color: var(--gray-400); font-weight: 700;
+  }
+  .history-meta-item .meta-val {
+    font-size: 12px; font-weight: 600; color: var(--gray-700);
+  }
+  .history-note {
+    font-size: 12px; color: var(--red);
+    background: var(--red-bg); padding: 5px 10px;
+    border-radius: 6px; margin-bottom: 8px;
+  }
+  .history-actions { display: flex; gap: 6px; }
+  .history-actions button {
+    padding: 5px 13px; font-size: 12px; font-weight: 700;
+    border: 1.5px solid var(--gray-200); background: #fff;
+    color: var(--gray-700); border-radius: 7px; cursor: pointer;
+    font-family: 'Sarabun', sans-serif;
+    transition: all 0.15s;
+  }
+  .history-actions button:hover { background: var(--gray-100); }
+
+  /* ===== OVERLAY ===== */
+  .overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7); z-index: 800;
+    align-items: center; justify-content: center;
+    padding: 16px;
+    backdrop-filter: blur(3px);
+    overflow-y: auto;
+  }
+  .overlay.open { display: flex; animation: fadeIn 0.2s ease; }
+  .modal {
+    background: #fff; border-radius: 20px;
+    width: 100%; max-width: 430px;
+    overflow: hidden;
+    box-shadow: 0 30px 70px rgba(0,0,0,0.4);
+    margin: auto;
+  }
+  .modal-header {
+    padding: 20px 24px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .modal-header-title { color: #fff; font-weight: 800; font-size: 17px; }
+  .modal-header-sub { color: rgba(255,255,255,0.7); font-size: 12px; margin-top: 2px; }
+  .modal-close {
+    background: rgba(255,255,255,0.15); border: none;
+    color: #fff; border-radius: 8px; padding: 6px 12px;
+    cursor: pointer; font-size: 14px; font-weight: 700;
+    font-family: 'Sarabun', sans-serif;
+  }
+  .modal-body { padding: 20px 24px; }
+
+  /* ===== QR SCANNER ===== */
+  .scanner-video-wrap {
+    position: relative; height: 220px;
+    background: #111; overflow: hidden;
+  }
+  #scanner-video {
+    width: 100%; height: 100%; object-fit: cover;
+  }
+  .scanner-overlay {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    pointer-events: none;
+  }
+  .scanner-box {
+    width: 160px; height: 160px;
+    border: 3px solid var(--blue-light);
+    border-radius: 12px;
+    box-shadow: 0 0 0 9999px rgba(0,0,0,0.45);
+    position: relative;
+  }
+  .scanner-corner {
+    position: absolute; width: 22px; height: 22px;
+  }
+  .scanner-corner.tl { top: -2px; left: -2px; border-top: 4px solid #60a5fa; border-left: 4px solid #60a5fa; border-radius: 3px 0 0 0; }
+  .scanner-corner.tr { top: -2px; right: -2px; border-top: 4px solid #60a5fa; border-right: 4px solid #60a5fa; border-radius: 0 3px 0 0; }
+  .scanner-corner.bl { bottom: -2px; left: -2px; border-bottom: 4px solid #60a5fa; border-left: 4px solid #60a5fa; border-radius: 0 0 0 3px; }
+  .scanner-corner.br { bottom: -2px; right: -2px; border-bottom: 4px solid #60a5fa; border-right: 4px solid #60a5fa; border-radius: 0 0 3px 0; }
+  .scanner-line {
+    position: absolute; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, #60a5fa, transparent);
+    animation: scanLine 2s linear infinite;
+    top: 0;
+  }
+  @keyframes scanLine {
+    0% { top: 0; opacity: 1; }
+    90% { top: 100%; opacity: 1; }
+    100% { top: 100%; opacity: 0; }
+  }
+  .scanner-no-cam {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    color: #666; font-family: 'Sarabun', sans-serif;
+  }
+  .quick-select-wrap { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+  .quick-select-btn {
+    background: var(--sky); border: 2px solid #bfdbfe;
+    color: var(--blue-dark); border-radius: 8px;
+    padding: 6px 13px; cursor: pointer; font-size: 12px;
+    font-weight: 800; font-family: 'JetBrains Mono', monospace;
+    transition: all 0.15s;
+  }
+  .quick-select-btn:hover { background: #dbeafe; }
+
+  /* ===== INFO GRID ===== */
+  .info-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    background: var(--sky); border-radius: 12px; padding: 14px;
+  }
+  .info-item .info-key { font-size: 10px; color: var(--gray-400); font-weight: 700; }
+  .info-item .info-val { font-size: 13px; font-weight: 700; color: var(--gray-900); margin-top: 2px; }
+
+  /* ===== SUCCESS ===== */
+  .success-wrap {
+    text-align: center; padding: 32px 0;
+  }
+  .success-icon {
+    font-size: 70px; margin-bottom: 16px;
+    animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  @keyframes popIn {
+    from { transform: scale(0); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  /* ===== ALERT WARNING ===== */
+  .alert-warn {
+    background: #fef2f2; border: 1px solid #fecaca;
+    border-radius: 10px; padding: 10px 14px; margin-top: 10px;
+    color: var(--red); font-weight: 700; font-size: 13px;
+  }
+
+  /* ===== DETAIL MODAL ===== */
+  .detail-check-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 12px; border-radius: 8px; margin-bottom: 3px;
+  }
+  .detail-check-row:nth-child(even) { background: var(--gray-50); }
+
+  /* ===== PALLET LIST ===== */
+  .pallet-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 11px 0; border-bottom: 1px solid var(--gray-100);
+  }
+  .pallet-row:last-child { border-bottom: none; }
+  .pallet-code { font-family: 'JetBrains Mono', monospace; font-weight: 700; color: var(--blue-dark); font-size: 13px; }
+  .pallet-sub { font-size: 11px; color: var(--gray-400); margin-top: 2px; }
+
+  /* ===== EMAIL SENT ===== */
+  .email-sent { text-align: center; padding: 24px 0; }
+  .email-sent-icon { font-size: 60px; margin-bottom: 12px; }
+  .email-preview {
+    background: var(--gray-50); border: 1px solid var(--gray-200);
+    border-radius: 12px; padding: 14px; margin-bottom: 16px;
+  }
+  .preview-row {
+    display: flex; justify-content: space-between;
+    padding: 4px 0; font-size: 13px;
+  }
+  .preview-key { color: var(--gray-500); }
+  .preview-val { font-weight: 700; color: var(--gray-900); }
+
+  /* ===== PROGRESS BAR ===== */
+  .progress-wrap { margin-bottom: 14px; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--gray-500); margin-bottom: 5px; }
+  .progress-bar { height: 6px; background: var(--gray-200); border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--blue-mid), var(--blue-light)); border-radius: 99px; transition: width 0.3s ease; }
+
+  /* ===== EMPTY STATE ===== */
+  .empty-state { text-align: center; padding: 40px 0; color: var(--gray-400); }
+  .empty-state .empty-icon { font-size: 52px; margin-bottom: 10px; }
+  .empty-state .empty-text { font-size: 15px; font-weight: 600; }
+
+  /* ===== BOTTOM SAFE AREA ===== */
+  @media (max-width: 480px) {
+    .app-wrapper { box-shadow: none; }
+  }
+
+  /* ===== REGISTRY ===== */
+  .reg-item {
+    border: 1.5px solid var(--gray-200);
+    border-radius: 12px; padding: 14px 16px; margin-bottom: 10px;
+    background: #fff; transition: all 0.15s; position: relative;
+    box-shadow: var(--shadow);
+  }
+  .reg-item.inactive {
+    background: #f8fafc; border-color: #e2e8f0;
+    opacity: 0.7;
+  }
+  .reg-item:hover { border-color: #93c5fd; }
+  .reg-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+  .reg-code { font-family: 'JetBrains Mono',monospace; font-weight: 800; color: var(--blue-dark); font-size: 15px; }
+  .reg-inactive-tag { font-size: 10px; font-weight: 800; background: #f1f5f9; color: #94a3b8; padding: 2px 8px; border-radius: 5px; margin-left: 6px; }
+  .reg-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+  .reg-meta-item .reg-key { font-size: 10px; color: var(--gray-400); font-weight: 700; }
+  .reg-meta-item .reg-val { font-size: 12px; font-weight: 700; color: var(--gray-700); }
+  .reg-actions { display: flex; gap: 6px; }
+  .reg-btn {
+    padding: 5px 12px; font-size: 12px; font-weight: 700;
+    border: 1.5px solid var(--gray-200); background: #fff;
+    color: var(--gray-700); border-radius: 7px; cursor: pointer;
+    font-family: 'Sarabun',sans-serif; transition: all 0.15s;
+  }
+  .reg-btn:hover { background: var(--gray-100); }
+  .reg-btn.danger { border-color: #fecaca; color: var(--red); }
+  .reg-btn.danger:hover { background: var(--red-bg); }
+  .reg-btn.success { border-color: #bbf7d0; color: var(--green); }
+  .reg-btn.success:hover { background: var(--green-bg); }
+  .reg-note { font-size: 11px; color: var(--gray-400); font-style: italic; margin-top: 4px; }
+  .status-reg-active { background: #dcfce7; color: #15803d; }
+  .status-reg-inactive { background: #f1f5f9; color: #64748b; }
+  .inactive-overlay {
+    position: absolute; inset: 0; border-radius: 12px;
+    background: repeating-linear-gradient(
+      45deg, transparent, transparent 8px,
+      rgba(0,0,0,0.02) 8px, rgba(0,0,0,0.02) 16px
+    ); pointer-events: none;
+  }
+</style>
+</head>
+<body>
+
+<div class="app-wrapper">
+
+  <!-- HEADER -->
+  <div class="app-header">
+    <div class="header-inner">
+      <div class="header-logo">🏭</div>
+      <div>
+        <div class="header-title">ตรวจสอบแฮนด์ลิฟท์</div>
+        <div class="header-sub">AAM Hand Pallet Inspection System</div>
+      </div>
+    </div>
+    <div class="header-nav">
+      <button class="nav-btn active" onclick="showPage('home', this)">🏠 หน้าหลัก</button>
+      <button class="nav-btn" onclick="showPage('form', this)">📋 ตรวจสอบ</button>
+      <button class="nav-btn" onclick="showPage('history', this)">📂 ประวัติ</button>
+      <button class="nav-btn" onclick="showPage('registry', this)">🗂️ ทะเบียน</button>
+    </div>
+    <div class="header-bar"></div>
+  </div>
+
+  <!-- ===== HOME PAGE ===== -->
+  <div id="page-home" class="page active">
+    <div class="stats-grid" id="stats-grid"></div>
+
+    <div style="margin-bottom:12px;">
+      <button class="btn btn-primary" onclick="openScanner()">📷 สแกน QR Code แฮนด์ลิฟท์</button>
+    </div>
+
+    <div class="card">
+      <div class="section-title">รายการล่าสุด</div>
+      <div id="recent-list"></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <div class="section-title" style="margin-bottom:0;">แฮนด์ลิฟท์ที่ใช้งาน</div>
+        <button class="btn-sm btn" style="background:#eff6ff;color:#1e40af;border:1.5px solid #bfdbfe;font-size:11px;padding:5px 12px;" onclick="showPage('registry', document.querySelectorAll('.nav-btn')[3])">🗂️ ดูทะเบียน</button>
+      </div>
+      <div id="pallet-list"></div>
+    </div>
+  </div>
+
+  <!-- ===== FORM PAGE ===== -->
+  <div id="page-form" class="page">
+    <div id="form-content"></div>
+  </div>
+
+  <!-- ===== HISTORY PAGE ===== -->
+  <div id="page-history" class="page">
+    <div class="stats-grid" id="history-stats"></div>
+    <div class="card">
+      <div class="section-title">ประวัติการตรวจสอบ</div>
+      <div id="history-list"></div>
+    </div>
+  </div>
+
+  <!-- ===== REGISTRY PAGE ===== -->
+  <div id="page-registry" class="page">
+    <div style="margin-bottom:12px;">
+      <button class="btn btn-primary" style="font-size:15px;padding:13px;" onclick="openAddPallet()">➕ เพิ่มแฮนด์ลิฟท์ใหม่</button>
+    </div>
+    <div class="card" style="padding:14px 16px;margin-bottom:10px;">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span style="font-size:16px;">🔍</span>
+        <input type="text" id="registry-search" placeholder="ค้นหารหัส, สถานที่..." style="border:none;outline:none;font-size:14px;flex:1;background:transparent;padding:4px 0;" oninput="renderRegistry()">
+      </div>
+    </div>
+    <div id="registry-stats-row" style="display:flex;gap:8px;margin-bottom:12px;"></div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <div class="section-title" style="margin-bottom:0;">ทะเบียนแฮนด์ลิฟท์ทั้งหมด</div>
+        <span id="registry-count" style="font-size:12px;color:#64748b;font-weight:700;"></span>
+      </div>
+      <div id="registry-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ADD/EDIT PALLET MODAL ===== -->
+<div class="overlay" id="overlay-add-pallet">
+  <div class="modal" style="max-height:90vh;overflow-y:auto;">
+    <div class="modal-header" style="background:linear-gradient(135deg,#065f46,#059669);position:sticky;top:0;z-index:10;">
+      <div>
+        <div class="modal-header-title" id="add-modal-title">➕ เพิ่มแฮนด์ลิฟท์ใหม่</div>
+        <div class="modal-header-sub">กรอกข้อมูลแฮนด์ลิฟท์</div>
+      </div>
+      <button class="modal-close" onclick="closeAddPallet()">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-pallet-key">
+      <div class="form-group">
+        <label class="form-label">รหัสแฮนด์ลิฟท์ <span style="color:red;">*</span></label>
+        <input type="text" id="ap-code" placeholder="เช่น MHP-DS-NO.1" style="font-family:'JetBrains Mono',monospace;text-transform:uppercase;">
+        <div style="font-size:11px;color:#94a3b8;margin-top:4px;">รูปแบบ: MHP-XX-NO.N (ตัวพิมพ์ใหญ่)</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">ประเภท <span style="color:red;">*</span></label>
+        <select id="ap-type">
+          <option value="">-- เลือกประเภท --</option>
+          <option value="แมนนวล (Manual Hand Pallet)">แมนนวล (Manual Hand Pallet)</option>
+          <option value="ไฟฟ้า (Electric Hand Pallet)">ไฟฟ้า (Electric Hand Pallet)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">พิกัดยก <span style="color:red;">*</span></label>
+        <select id="ap-capacity">
+          <option value="">-- เลือกพิกัดยก --</option>
+          <option value="1.5 TONS">1.5 TONS</option>
+          <option value="2.0 TONS">2.0 TONS</option>
+          <option value="2.5 TONS">2.5 TONS</option>
+          <option value="3.0 TONS">3.0 TONS</option>
+          <option value="3 TONS">3 TONS</option>
+          <option value="2 TONS">2 TONS</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">สถานที่ (LOCATION) <span style="color:red;">*</span></label>
+        <input type="text" id="ap-location" placeholder="เช่น WIP CALOTTE 2" style="text-transform:uppercase;">
+      </div>
+      <div class="form-group">
+        <label class="form-label">วันที่เริ่มใช้งาน</label>
+        <input type="date" id="ap-startdate">
+      </div>
+      <div class="form-group">
+        <label class="form-label">หมายเหตุ</label>
+        <textarea id="ap-notes" rows="2" placeholder="ข้อมูลเพิ่มเติม..."></textarea>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:4px;">
+        <button class="btn btn-outline" onclick="closeAddPallet()" style="font-size:14px;">ยกเลิก</button>
+        <button class="btn btn-success" id="ap-save-btn" onclick="savePallet()" style="font-size:14px;">💾 บันทึก</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== DEACTIVATE CONFIRM MODAL ===== -->
+<div class="overlay" id="overlay-deactivate">
+  <div class="modal">
+    <div class="modal-header" style="background:linear-gradient(135deg,#7c3aed,#6d28d9);">
+      <div>
+        <div class="modal-header-title" id="deact-title">⚙️ จัดการสถานะ</div>
+        <div class="modal-header-sub" id="deact-sub">เปลี่ยนสถานะแฮนด์ลิฟท์</div>
+      </div>
+      <button class="modal-close" onclick="closeDeactivate()">✕</button>
+    </div>
+    <div class="modal-body" id="deact-body"></div>
+  </div>
+</div>
+
+<!-- ===== QR SCANNER MODAL ===== -->
+<div class="overlay" id="overlay-scanner">
+  <div class="modal">
+    <div class="modal-header" style="background: linear-gradient(135deg, #1e40af, #3b82f6);">
+      <div>
+        <div class="modal-header-title">📷 สแกน QR Code</div>
+        <div class="modal-header-sub">สแกนหรือเลือกรหัสแฮนด์ลิฟท์</div>
+      </div>
+      <button class="modal-close" onclick="closeScanner()">✕ ปิด</button>
+    </div>
+    <div class="scanner-video-wrap">
+      <video id="scanner-video" autoplay playsinline></video>
+      <div class="scanner-overlay">
+        <div class="scanner-box">
+          <div class="scanner-corner tl"></div>
+          <div class="scanner-corner tr"></div>
+          <div class="scanner-corner bl"></div>
+          <div class="scanner-corner br"></div>
+          <div class="scanner-line"></div>
+        </div>
+      </div>
+      <div class="scanner-no-cam" id="no-cam-msg" style="display:none;">
+        <div style="font-size:40px;margin-bottom:8px;">📷</div>
+        <div style="font-size:13px;">ไม่สามารถเข้าถึงกล้องได้</div>
+        <div style="font-size:11px;color:#888;">ใช้การเลือกด้านล่างแทน</div>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <div class="form-label">หรือพิมพ์รหัสแฮนด์ลิฟท์</div>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="manual-code" placeholder="เช่น MHP-DS-NO.1" style="font-family:'JetBrains Mono',monospace;font-size:13px;" onkeydown="if(event.key==='Enter')doManualScan()">
+          <button class="btn btn-primary btn-sm" onclick="doManualScan()" style="white-space:nowrap;width:auto;padding:0 16px;font-size:13px;">ค้นหา</button>
+        </div>
+      </div>
+      <div class="form-label" style="margin-bottom:6px;">เลือกด่วน (Demo)</div>
+      <div class="quick-select-wrap" id="quick-select"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== EMAIL MODAL ===== -->
+<div class="overlay" id="overlay-email">
+  <div class="modal">
+    <div class="modal-header" style="background: linear-gradient(135deg, #6d28d9, #8b5cf6);">
+      <div>
+        <div class="modal-header-title">✉️ แจ้งเตือนทางอีเมล</div>
+        <div class="modal-header-sub">ส่งรายงานผลการตรวจสอบ</div>
+      </div>
+      <button class="modal-close" onclick="closeEmail()">✕</button>
+    </div>
+    <div class="modal-body" id="email-body"></div>
+  </div>
+</div>
+
+<!-- ===== DETAIL MODAL ===== -->
+<div class="overlay" id="overlay-detail">
+  <div class="modal">
+    <div class="modal-header" style="background: linear-gradient(135deg, #0f172a, #1e40af);">
+      <div>
+        <div class="modal-header-title">📋 รายละเอียดการตรวจสอบ</div>
+        <div class="modal-header-sub" id="detail-pallet-id"></div>
+      </div>
+      <button class="modal-close" onclick="closeDetail()">✕</button>
+    </div>
+    <div class="modal-body" id="detail-body"></div>
+  </div>
+</div>
+
+<script>
+// ========== DATA ==========
+// PALLETS is now derived from PALLET_REGISTRY
+let PALLET_REGISTRY = [
+  { code: "MHP-DS-NO.1",  type: "แมนนวล (Manual Hand Pallet)", capacity: "1.5 TONS", location: "WIP CALOTTE 2",     startDate: "2024-01-01", notes: "", active: true },
+  { code: "MHP-DS-NO.2",  type: "แมนนวล (Manual Hand Pallet)", capacity: "2.5 TONS", location: "SUPPORT FAB-A",     startDate: "2024-01-01", notes: "", active: true },
+  { code: "MHP-DS-NO.3",  type: "แมนนวล (Manual Hand Pallet)", capacity: "2.5 TONS", location: "ASSY",              startDate: "2024-01-01", notes: "", active: true },
+  { code: "MHP-DS-NO.4",  type: "แมนนวล (Manual Hand Pallet)", capacity: "2.5 TONS", location: "ASSY",              startDate: "2024-01-01", notes: "", active: true },
+  { code: "MHP-DS-NO.5",  type: "แมนนวล (Manual Hand Pallet)", capacity: "1.5 TONS", location: "WIP CALOTTE 1,3",   startDate: "2024-01-01", notes: "", active: true },
+  { code: "MHP-DS-NO.7",  type: "แมนนวล (Manual Hand Pallet)", capacity: "2.5 TONS", location: "WIP CALOTTE",       startDate: "2024-01-01", notes: "", active: true },
+  { code: "MHP-DS-NO.14", type: "แมนนวล (Manual Hand Pallet)", capacity: "2.5 TONS", location: "วัตถุสิ้นเปลือง",   startDate: "2024-01-01", notes: "", active: true },
+  { code: "MHP-DS-NO.15", type: "แมนนวล (Manual Hand Pallet)", capacity: "2 TONS",   location: "ASSY",              startDate: "2024-01-01", notes: "", active: true },
+  { code: "MHP-DS-NO.17", type: "แมนนวล (Manual Hand Pallet)", capacity: "3 TONS",   location: "EXPORT",            startDate: "2024-01-01", notes: "", active: true },
+  { code: "MHP-DS-NO.18", type: "แมนนวล (Manual Hand Pallet)", capacity: "2 TONS",   location: "WIP CALOTTE",       startDate: "2024-01-01", notes: "", active: true },
+  { code: "MHP-DS-NO.19", type: "แมนนวล (Manual Hand Pallet)", capacity: "2.5 TONS", location: "NV",                startDate: "2024-01-01", notes: "", active: true },
+  { code: "MHP-EL-NO.1",  type: "ไฟฟ้า (Electric Hand Pallet)", capacity: "2.5 TONS", location: "WAREHOUSE A",     startDate: "2024-01-01", notes: "", active: true },
+  { code: "MHP-EL-NO.2",  type: "ไฟฟ้า (Electric Hand Pallet)", capacity: "1.5 TONS", location: "WAREHOUSE B",     startDate: "2024-01-01", notes: "", active: true },
+];
+
+function getPALLETS() {
+  const obj = {};
+  PALLET_REGISTRY.filter(p => p.active).forEach(p => {
+    obj[p.code] = { type: p.type, capacity: p.capacity, location: p.location };
+  });
+  return obj;
+}
+// Legacy compat
+let PALLETS = getPALLETS();
+
+const CHECKLIST = [
+  { id: 1, label: "ตัวรถ/โครงไม่งอ" },
+  { id: 2, label: "งาไม่ร้าว/ไม่คด" },
+  { id: 3, label: "ล้อหมุนลื่น/ไม่บิ่น" },
+  { id: 4, label: "ด้ามบังคับไม่ฝืด" },
+  { id: 5, label: "ไฮดรอลิกไม่รั่ว" },
+  { id: 6, label: "คันโยกทำงานครบ" },
+  { id: 7, label: "ยก-ลงไม่กระตุก" },
+];
+
+let history = [
+  { id: 1, palletId: "MHP-DS-NO.1", palletInfo: PALLETS["MHP-DS-NO.1"], inspector: "สมชาย ใจดี", department: "Production", date: "2026-03-01", time: "08:30", checklist: { 1:"normal",2:"normal",3:"normal",4:"normal",5:"normal",6:"normal",7:"normal" }, status: "ใช้งานได้", notes: "" },
+  { id: 2, palletId: "MHP-EL-NO.1", palletInfo: PALLETS["MHP-EL-NO.1"], inspector: "สมหญิง รักงาน", department: "Warehouse", date: "2026-03-01", time: "09:15", checklist: { 1:"normal",2:"normal",3:"abnormal",4:"normal",5:"normal",6:"normal",7:"normal" }, status: "ระงับใช้งาน", notes: "ล้อบิ่น ต้องเปลี่ยน" },
+];
+
+let currentPallet = null;
+let checklistState = {};
+let emailRecord = null;
+let detailRecord = null;
+let cameraStream = null;
+let currentPage = "home";
+
+// ========== NAVIGATION ==========
+function showPage(page, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  if (btn) btn.classList.add('active');
+  currentPage = page;
+  PALLETS = getPALLETS();
+  if (page === 'home') renderHome();
+  if (page === 'form') renderForm();
+  if (page === 'history') renderHistory();
+  if (page === 'registry') renderRegistry();
+}
+
+// ========== HOME ==========
+function renderHome() {
+  // Stats
+  const total = history.length;
+  const ok = history.filter(h => h.status === "ใช้งานได้").length;
+  const bad = history.filter(h => h.status === "ระงับใช้งาน").length;
+  const wait = history.filter(h => h.status === "รออนุมัติซ่อม").length;
+  document.getElementById('stats-grid').innerHTML = `
+    <div class="stat-card" style="background:#eff6ff;border-color:#bfdbfe;">
+      <div class="stat-icon">📋</div>
+      <div class="stat-num" style="color:#1e40af;">${total}</div>
+      <div class="stat-label">ตรวจสอบทั้งหมด</div>
+    </div>
+    <div class="stat-card" style="background:#f0fdf4;border-color:#bbf7d0;">
+      <div class="stat-icon">✅</div>
+      <div class="stat-num" style="color:#16a34a;">${ok}</div>
+      <div class="stat-label">ใช้งานได้</div>
+    </div>
+    <div class="stat-card" style="background:#fef2f2;border-color:#fecaca;">
+      <div class="stat-icon">🚫</div>
+      <div class="stat-num" style="color:#dc2626;">${bad}</div>
+      <div class="stat-label">ระงับใช้งาน</div>
+    </div>
+    <div class="stat-card" style="background:#fffbeb;border-color:#fde68a;">
+      <div class="stat-icon">⏳</div>
+      <div class="stat-num" style="color:#d97706;">${wait}</div>
+      <div class="stat-label">รออนุมัติซ่อม</div>
+    </div>
+  `;
+
+  // Recent
+  const recent = history.slice(0, 3);
+  document.getElementById('recent-list').innerHTML = recent.length === 0
+    ? `<div class="empty-state"><div class="empty-icon">📂</div><div class="empty-text">ยังไม่มีประวัติ</div></div>`
+    : recent.map(h => `
+      <div onclick="openDetail(${h.id})" style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #f1f5f9;cursor:pointer;">
+        <div>
+          <div style="font-weight:800;font-family:'JetBrains Mono',monospace;color:#1e40af;font-size:14px;">${h.palletId}</div>
+          <div style="font-size:12px;color:#64748b;margin-top:2px;">${h.inspector} · ${h.date}</div>
+        </div>
+        ${statusBadge(h.status)}
+      </div>
+    `).join('');
+
+  // Pallet list
+  document.getElementById('pallet-list').innerHTML = Object.entries(PALLETS).map(([code, info]) => `
+    <div class="pallet-row">
+      <div>
+        <div class="pallet-code">${code}</div>
+        <div class="pallet-sub">${info.location} · ${info.capacity}</div>
+      </div>
+      <button class="btn btn-sm" style="background:#eff6ff;color:#1e40af;border:none;" onclick="startInspect('${code}')">ตรวจสอบ</button>
+    </div>
+  `).join('');
+}
+
+// ========== FORM ==========
+let formState = { inspector: '', department: '', status: '', notes: '', submitted: false };
+
+function startInspect(code) {
+  currentPallet = code;
+  checklistState = {};
+  formState = { inspector: '', department: '', status: '', notes: '', submitted: false };
+  showPage('form', document.querySelectorAll('.nav-btn')[1]);
+}
+
+function renderForm() {
+  const el = document.getElementById('form-content');
+  if (!currentPallet) {
+    el.innerHTML = `
+      <div class="card" style="text-align:center;padding:50px 24px;">
+        <div style="font-size:64px;margin-bottom:16px;">🔍</div>
+        <div style="font-weight:800;font-size:18px;color:#1e293b;margin-bottom:8px;">ยังไม่ได้สแกน QR Code</div>
+        <div style="color:#64748b;font-size:14px;margin-bottom:24px;">กรุณาสแกน QR Code ของแฮนด์ลิฟท์<br>ก่อนเริ่มตรวจสอบ</div>
+        <button class="btn btn-primary" onclick="openScanner()">📷 สแกน QR Code</button>
+      </div>`;
+    return;
+  }
+  if (formState.submitted) {
+    const rec = history[0];
+    el.innerHTML = `
+      <div class="card success-wrap">
+        <div class="success-icon">🎉</div>
+        <div style="font-weight:900;font-size:22px;color:#16a34a;margin-bottom:8px;">บันทึกสำเร็จ!</div>
+        <div style="color:#64748b;margin-bottom:10px;font-family:'JetBrains Mono',monospace;font-size:14px;">${currentPallet}</div>
+        <div style="margin-bottom:28px;">${statusBadge(formState.status, true)}</div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <button class="btn btn-danger" onclick="downloadPDF(${rec.id})">📄 ดาวน์โหลด PDF</button>
+          <button class="btn btn-purple" onclick="openEmailForId(${rec.id})">✉️ ส่งอีเมลแจ้งเตือน</button>
+          <button class="btn btn-primary" onclick="currentPallet=null;formState.submitted=false;openScanner()">📷 ตรวจสอบเครื่องถัดไป</button>
+        </div>
+      </div>`;
+    return;
+  }
+
+  const info = PALLETS[currentPallet];
+  const filled = Object.keys(checklistState).length;
+  const total = CHECKLIST.length;
+  const abnormal = Object.values(checklistState).filter(v => v === 'abnormal').length;
+
+  el.innerHTML = `
+    <!-- Pallet Info -->
+    <div class="card">
+      <div class="section-title">ข้อมูลแฮนด์ลิฟท์</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <div class="pallet-badge">${currentPallet}</div>
+        <button class="btn btn-sm btn-outline" onclick="openScanner()">🔄 เปลี่ยน</button>
+      </div>
+      <div class="info-grid">
+        <div class="info-item"><div class="info-key">ประเภท</div><div class="info-val">${info.type}</div></div>
+        <div class="info-item"><div class="info-key">พิกัดยก</div><div class="info-val">${info.capacity}</div></div>
+        <div class="info-item"><div class="info-key">สถานที่</div><div class="info-val">${info.location}</div></div>
+      </div>
+    </div>
+
+    <!-- Inspector -->
+    <div class="card">
+      <div class="section-title">ผู้ตรวจสอบ</div>
+      <div class="form-group">
+        <input type="text" id="f-inspector" placeholder="ชื่อ-นามสกุล" value="${formState.inspector}" oninput="formState.inspector=this.value">
+      </div>
+      <div class="form-group">
+        <input type="text" id="f-dept" placeholder="แผนก/ฝ่าย" value="${formState.department}" oninput="formState.department=this.value">
+      </div>
+    </div>
+
+    <!-- Checklist -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div class="section-title" style="margin-bottom:0;">รายการตรวจสอบ</div>
+        <span style="font-size:12px;font-weight:700;color:${filled===total?'#16a34a':'#94a3b8'};">${filled}/${total}</span>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-bar"><div class="progress-fill" style="width:${(filled/total*100)}%;"></div></div>
+      </div>
+      <div class="check-header">
+        <span style="font-size:12px;color:#94a3b8;font-weight:700;">หัวข้อ</span>
+        <div class="check-col-labels">
+          <span class="check-col-label" style="color:#16a34a;">✓ ปกติ</span>
+          <span class="check-col-label" style="color:#dc2626;">✗ ผิดปกติ</span>
+        </div>
+      </div>
+      ${CHECKLIST.map(item => `
+        <div class="check-row">
+          <div class="check-label">${item.id}. ${item.label}</div>
+          <div class="check-btns">
+            <button class="check-btn ${checklistState[item.id]==='normal'?'active-ok':''}" onclick="setCheck(${item.id},'normal')">✓</button>
+            <button class="check-btn ${checklistState[item.id]==='abnormal'?'active-bad':''}" onclick="setCheck(${item.id},'abnormal')">✗</button>
+          </div>
+        </div>
+      `).join('')}
+      ${abnormal > 0 ? `<div class="alert-warn">⚠️ พบ ${abnormal} รายการผิดปกติ</div>` : ''}
+    </div>
+
+    <!-- Summary -->
+    <div class="card">
+      <div class="section-title">สรุปผล</div>
+      <div class="form-group">
+        <select id="f-status" onchange="formState.status=this.value">
+          <option value="">-- เลือกสถานะการใช้งาน --</option>
+          <option value="ใช้งานได้" ${formState.status==='ใช้งานได้'?'selected':''}>✅ ใช้งานได้</option>
+          <option value="ระงับใช้งาน" ${formState.status==='ระงับใช้งาน'?'selected':''}>🚫 ระงับใช้งาน</option>
+          <option value="รออนุมัติซ่อม" ${formState.status==='รออนุมัติซ่อม'?'selected':''}>⏳ รออนุมัติซ่อม</option>
+        </select>
+      </div>
+      <textarea id="f-notes" rows="3" placeholder="ระบุรายละเอียดเพิ่มเติมกรณีเครื่องผิดปกติ..." oninput="formState.notes=this.value">${formState.notes}</textarea>
+    </div>
+
+    <button class="btn btn-success" style="font-size:17px;padding:16px;" onclick="submitForm()">💾 บันทึกข้อมูลการตรวจ</button>
+  `;
+}
+
+function setCheck(id, val) {
+  checklistState[id] = val;
+  renderForm();
+}
+
+function submitForm() {
+  formState.inspector = document.getElementById('f-inspector')?.value || formState.inspector;
+  formState.department = document.getElementById('f-dept')?.value || formState.department;
+  formState.status = document.getElementById('f-status')?.value || formState.status;
+  formState.notes = document.getElementById('f-notes')?.value || formState.notes;
+
+  if (!formState.inspector.trim()) { alert("กรุณากรอกชื่อผู้ตรวจสอบ"); return; }
+  if (!formState.department.trim()) { alert("กรุณากรอกแผนก/ฝ่าย"); return; }
+  if (Object.keys(checklistState).length < CHECKLIST.length) { alert("กรุณาเลือกผลการตรวจสอบให้ครบทุกรายการ"); return; }
+  if (!formState.status) { alert("กรุณาเลือกสถานะการใช้งาน"); return; }
+
+  const now = new Date();
+  const record = {
+    id: Date.now(),
+    palletId: currentPallet,
+    palletInfo: PALLETS[currentPallet],
+    inspector: formState.inspector,
+    department: formState.department,
+    date: now.toISOString().slice(0,10),
+    time: now.toTimeString().slice(0,5),
+    checklist: { ...checklistState },
+    status: formState.status,
+    notes: formState.notes,
+  };
+  history.unshift(record);
+  formState.submitted = true;
+  renderForm();
+}
+
+// ========== HISTORY ==========
+function renderHistory() {
+  const ok = history.filter(h => h.status === "ใช้งานได้").length;
+  const bad = history.filter(h => h.status !== "ใช้งานได้").length;
+  document.getElementById('history-stats').innerHTML = `
+    <div class="stat-card" style="background:#fff;border:1.5px solid #e2e8f0;grid-column:span 1;">
+      <div class="stat-num" style="color:#1e40af;font-size:26px;">${history.length}</div>
+      <div class="stat-label">รายการทั้งหมด</div>
+    </div>
+    <div class="stat-card" style="background:#f0fdf4;border:1.5px solid #bbf7d0;">
+      <div class="stat-num" style="color:#16a34a;font-size:26px;">${ok}</div>
+      <div class="stat-label">ใช้งานได้</div>
+    </div>
+    <div class="stat-card" style="background:#fef2f2;border:1.5px solid #fecaca;grid-column:1/-1;">
+      <div class="stat-num" style="color:#dc2626;font-size:26px;">${bad}</div>
+      <div class="stat-label">มีปัญหา / ต้องซ่อม</div>
+    </div>
+  `;
+  document.getElementById('history-list').innerHTML = history.length === 0
+    ? `<div class="empty-state"><div class="empty-icon">📂</div><div class="empty-text">ยังไม่มีประวัติการตรวจสอบ</div></div>`
+    : history.map(h => `
+      <div class="history-item" onclick="openDetail(${h.id})">
+        <div class="history-top">
+          <div style="font-weight:800;font-family:'JetBrains Mono',monospace;color:#1e40af;font-size:15px;">${h.palletId}</div>
+          ${statusBadge(h.status)}
+        </div>
+        <div class="history-meta">
+          <div class="history-meta-item"><div class="meta-key">ผู้ตรวจ</div><div class="meta-val">${h.inspector}</div></div>
+          <div class="history-meta-item"><div class="meta-key">แผนก</div><div class="meta-val">${h.department}</div></div>
+          <div class="history-meta-item"><div class="meta-key">วันที่</div><div class="meta-val">${h.date} ${h.time}</div></div>
+        </div>
+        ${h.notes ? `<div class="history-note">⚠️ ${h.notes}</div>` : ''}
+        <div class="history-actions" onclick="event.stopPropagation()">
+          <button onclick="downloadPDF(${h.id})">📄 PDF</button>
+          <button onclick="openEmailForId(${h.id})">✉️ อีเมล</button>
+        </div>
+      </div>
+    `).join('');
+}
+
+// ========== STATUS BADGE ==========
+function statusBadge(status, large = false) {
+  const cls = status === "ใช้งานได้" ? "status-ok" : status === "รออนุมัติซ่อม" ? "status-wait" : "status-bad";
+  const fs = large ? "16px" : "12px";
+  return `<span class="status-badge ${cls}" style="font-size:${fs};">${status}</span>`;
+}
+
+// ========== QR SCANNER ==========
+function openScanner() {
+  document.getElementById('overlay-scanner').classList.add('open');
+  document.getElementById('manual-code').value = '';
+  startCamera();
+  // Quick select
+  document.getElementById('quick-select').innerHTML = Object.keys(PALLETS).map(code =>
+    `<button class="quick-select-btn" onclick="selectPallet('${code}')">${code}</button>`
+  ).join('');
+}
+
+async function startCamera() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+    cameraStream = stream;
+    const vid = document.getElementById('scanner-video');
+    vid.srcObject = stream;
+    document.getElementById('no-cam-msg').style.display = 'none';
+  } catch(e) {
+    document.getElementById('no-cam-msg').style.display = 'flex';
+  }
+}
+
+function stopCamera() {
+  if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; }
+}
+
+function closeScanner() {
+  stopCamera();
+  document.getElementById('overlay-scanner').classList.remove('open');
+}
+
+function doManualScan() {
+  const code = document.getElementById('manual-code').value.trim().toUpperCase();
+  if (PALLETS[code]) { selectPallet(code); }
+  else { alert('ไม่พบรหัสแฮนด์ลิฟท์นี้ในระบบ'); }
+}
+
+function selectPallet(code) {
+  closeScanner();
+  currentPallet = code;
+  checklistState = {};
+  formState = { inspector: '', department: '', status: '', notes: '', submitted: false };
+  showPage('form', document.querySelectorAll('.nav-btn')[1]);
+}
+
+// ========== DETAIL MODAL ==========
+function openDetail(id) {
+  const rec = history.find(h => h.id === id);
+  if (!rec) return;
+  detailRecord = rec;
+  document.getElementById('detail-pallet-id').textContent = rec.palletId;
+  document.getElementById('detail-body').innerHTML = `
+    <div class="info-grid" style="margin-bottom:16px;">
+      <div class="info-item"><div class="info-key">ผู้ตรวจสอบ</div><div class="info-val">${rec.inspector}</div></div>
+      <div class="info-item"><div class="info-key">แผนก/ฝ่าย</div><div class="info-val">${rec.department}</div></div>
+      <div class="info-item"><div class="info-key">วันที่</div><div class="info-val">${rec.date}</div></div>
+      <div class="info-item"><div class="info-key">เวลา</div><div class="info-val">${rec.time}</div></div>
+      <div class="info-item"><div class="info-key">ประเภท</div><div class="info-val">${rec.palletInfo?.type || '-'}</div></div>
+      <div class="info-item"><div class="info-key">สถานที่</div><div class="info-val">${rec.palletInfo?.location || '-'}</div></div>
+    </div>
+    <div style="font-weight:800;font-size:13px;color:#1e293b;margin-bottom:8px;">รายการตรวจสอบ</div>
+    ${CHECKLIST.map(item => {
+      const v = rec.checklist[item.id];
+      return `
+        <div class="detail-check-row">
+          <span style="font-size:13px;color:#374151;">${item.id}. ${item.label}</span>
+          <span class="status-badge ${v==='normal'?'status-ok':'status-bad'}" style="font-size:12px;">${v==='normal'?'✓ ปกติ':'✗ ผิดปกติ'}</span>
+        </div>`;
+    }).join('')}
+    <div style="background:${rec.status==='ใช้งานได้'?'#dcfce7':'#fee2e2'};border-radius:12px;padding:14px;margin:14px 0;">
+      <div style="font-size:11px;color:#64748b;font-weight:700;margin-bottom:4px;">สรุปผล</div>
+      <div style="font-weight:900;font-size:20px;color:${rec.status==='ใช้งานได้'?'#16a34a':'#dc2626'};">${rec.status}</div>
+      ${rec.notes ? `<div style="font-size:12px;color:#64748b;margin-top:6px;">${rec.notes}</div>` : ''}
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-danger" onclick="downloadPDF(${rec.id});closeDetail()">📄 PDF</button>
+      <button class="btn btn-purple" onclick="closeDetail();openEmailForId(${rec.id})">✉️ อีเมล</button>
+    </div>
+  `;
+  document.getElementById('overlay-detail').classList.add('open');
+}
+
+function closeDetail() {
+  document.getElementById('overlay-detail').classList.remove('open');
+}
+
+// ========== EMAIL MODAL ==========
+function openEmailForId(id) {
+  const rec = history.find(h => h.id === id);
+  if (!rec) return;
+  emailRecord = rec;
+  renderEmailBody(false, '');
+  document.getElementById('overlay-email').classList.add('open');
+}
+
+function renderEmailBody(sent, email) {
+  const rec = emailRecord;
+  if (sent) {
+    document.getElementById('email-body').innerHTML = `
+      <div class="email-sent">
+        <div class="email-sent-icon">✅</div>
+        <div style="font-weight:800;font-size:19px;color:#16a34a;margin-bottom:8px;">ส่งอีเมลสำเร็จ!</div>
+        <div style="color:#64748b;font-size:14px;">ส่งรายงานไปยัง ${email} แล้ว</div>
+        <button class="btn btn-outline" style="margin-top:20px;width:auto;padding:10px 28px;" onclick="closeEmail()">ปิด</button>
+      </div>`;
+    return;
+  }
+  const sColor = rec.status === "ใช้งานได้" ? "#16a34a" : "#dc2626";
+  const sBg = rec.status === "ใช้งานได้" ? "#dcfce7" : "#fee2e2";
+  document.getElementById('email-body').innerHTML = `
+    <div class="email-preview">
+      <div style="font-size:11px;color:#64748b;font-weight:800;margin-bottom:8px;">ตัวอย่างข้อมูลที่จะส่ง</div>
+      <div class="preview-row"><span class="preview-key">รหัส:</span><span class="preview-val" style="font-family:'JetBrains Mono',monospace;color:#1e40af;">${rec.palletId}</span></div>
+      <div class="preview-row"><span class="preview-key">ผู้ตรวจ:</span><span class="preview-val">${rec.inspector}</span></div>
+      <div class="preview-row"><span class="preview-key">วันที่:</span><span class="preview-val">${rec.date} ${rec.time}</span></div>
+      <div class="preview-row"><span class="preview-key">ผล:</span><span class="preview-val"><span style="background:${sBg};color:${sColor};padding:2px 10px;border-radius:6px;font-size:12px;">${rec.status}</span></span></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">ส่งไปยังอีเมล</label>
+      <input type="email" id="email-input" placeholder="example@company.com">
+    </div>
+    <button class="btn btn-purple" onclick="sendEmail()">📧 ส่งอีเมลแจ้งเตือน</button>
+  `;
+}
+
+async function sendEmail() {
+  const email = document.getElementById('email-input').value.trim();
+  if (!email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) { alert('กรุณากรอกอีเมลให้ถูกต้อง'); return; }
+  const btn = document.querySelector('#email-body .btn-purple');
+  btn.textContent = '⏳ กำลังส่ง...';
+  btn.disabled = true;
+  await new Promise(r => setTimeout(r, 1500));
+  renderEmailBody(true, email);
+}
+
+function closeEmail() {
+  document.getElementById('overlay-email').classList.remove('open');
+}
+
+// ========== PDF ==========
+function downloadPDF(id) {
+  const rec = history.find(h => h.id === id);
+  if (!rec) return;
+  if (!window.jspdf) { alert('กำลังโหลด PDF library กรุณาลองอีกครั้ง'); return; }
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+
+  // Header
+  doc.setFillColor(30, 64, 175);
+  doc.rect(0, 0, 210, 34, "F");
+  doc.setTextColor(255, 255, 255);
+  doc.setFontSize(17); doc.setFont("helvetica", "bold");
+  doc.text("Hand Pallet Pre-Use Inspection", 105, 13, { align: "center" });
+  doc.setFontSize(11); doc.setFont("helvetica", "normal");
+  doc.text("AAM - การตรวจสอบแฮนด์ลิฟท์ก่อนใช้งาน", 105, 22, { align: "center" });
+  doc.setFontSize(9);
+  doc.text(`วันที่พิมพ์: ${new Date().toLocaleDateString('th-TH')}`, 105, 29, { align: "center" });
+
+  // Info
+  doc.setFillColor(239, 246, 255);
+  doc.roundedRect(12, 39, 186, 44, 3, 3, "F");
+  doc.setTextColor(0); doc.setFont("helvetica", "bold"); doc.setFontSize(11);
+  doc.text("ข้อมูลแฮนด์ลิฟท์", 18, 48);
+  doc.setFont("helvetica", "normal"); doc.setFontSize(9);
+  doc.text(`ID: ${rec.palletId}`, 18, 56);
+  doc.text(`Type: ${rec.palletInfo?.type || '-'}`, 18, 63);
+  doc.text(`Capacity: ${rec.palletInfo?.capacity || '-'}`, 18, 70);
+  doc.text(`Location: ${rec.palletInfo?.location || '-'}`, 110, 56);
+  doc.text(`Date: ${rec.date}`, 110, 63);
+  doc.text(`Time: ${rec.time}`, 110, 70);
+
+  // Inspector
+  doc.setFont("helvetica", "bold"); doc.setFontSize(11); doc.setTextColor(0);
+  doc.text("ผู้ตรวจสอบ", 18, 90);
+  doc.setFont("helvetica", "normal"); doc.setFontSize(9);
+  doc.text(`Name: ${rec.inspector}`, 18, 97);
+  doc.text(`Dept: ${rec.department}`, 110, 97);
+
+  // Checklist table
+  doc.setFont("helvetica", "bold"); doc.setFontSize(11);
+  doc.text("รายการตรวจสอบ", 18, 110);
+  doc.setFillColor(30, 64, 175);
+  doc.rect(12, 114, 186, 8, "F");
+  doc.setTextColor(255, 255, 255); doc.setFontSize(9);
+  doc.text("รายการ", 18, 120);
+  doc.text("ปกติ", 156, 120);
+  doc.text("ผิดปกติ", 174, 120);
+
+  doc.setTextColor(0);
+  CHECKLIST.forEach((item, i) => {
+    const y = 126 + i * 9;
+    if (i % 2 === 0) { doc.setFillColor(248, 250, 255); doc.rect(12, y - 5, 186, 9, "F"); }
+    doc.setFont("helvetica", "normal"); doc.setFontSize(9);
+    doc.text(`${item.id}. ${item.label}`, 18, y);
+    const v = rec.checklist[item.id];
+    if (v === 'normal') { doc.setTextColor(22, 163, 74); doc.text("✓", 159, y); }
+    if (v === 'abnormal') { doc.setTextColor(220, 38, 38); doc.text("✓", 178, y); }
+    doc.setTextColor(0);
+  });
+
+  // Summary
+  const sy = 126 + CHECKLIST.length * 9 + 8;
+  const isOk = rec.status === "ใช้งานได้";
+  doc.setFillColor(...(isOk ? [220, 252, 231] : [254, 226, 226]));
+  doc.roundedRect(12, sy, 186, 30, 3, 3, "F");
+  doc.setFont("helvetica", "bold"); doc.setFontSize(11); doc.setTextColor(0);
+  doc.text("สรุปผล", 18, sy + 9);
+  doc.setFontSize(14);
+  doc.setTextColor(...(isOk ? [22, 163, 74] : [220, 38, 38]));
+  doc.text(rec.status, 105, sy + 19, { align: "center" });
+  if (rec.notes) {
+    doc.setTextColor(80, 80, 80); doc.setFont("helvetica", "normal"); doc.setFontSize(9);
+    doc.text(`Note: ${rec.notes}`, 18, sy + 27);
+  }
+
+  doc.setTextColor(160); doc.setFontSize(8);
+  doc.text("Generated by AAM Hand Pallet Inspection System", 105, 285, { align: "center" });
+
+  doc.save(`Inspection_${rec.palletId}_${rec.date}.pdf`);
+}
+
+// ========== REGISTRY ==========
+function renderRegistry() {
+  PALLETS = getPALLETS();
+  const q = (document.getElementById('registry-search')?.value || '').toLowerCase();
+  const filtered = PALLET_REGISTRY.filter(p =>
+    p.code.toLowerCase().includes(q) ||
+    p.location.toLowerCase().includes(q) ||
+    p.type.toLowerCase().includes(q)
+  );
+  const active = PALLET_REGISTRY.filter(p => p.active).length;
+  const inactive = PALLET_REGISTRY.filter(p => !p.active).length;
+
+  document.getElementById('registry-stats-row').innerHTML = `
+    <div style="flex:1;background:#f0fdf4;border:1.5px solid #bbf7d0;border-radius:12px;padding:10px 14px;">
+      <div style="font-size:22px;font-weight:900;color:#16a34a;">${active}</div>
+      <div style="font-size:11px;color:#64748b;font-weight:600;">ใช้งานอยู่</div>
+    </div>
+    <div style="flex:1;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:12px;padding:10px 14px;">
+      <div style="font-size:22px;font-weight:900;color:#94a3b8;">${inactive}</div>
+      <div style="font-size:11px;color:#64748b;font-weight:600;">ยกเลิกแล้ว</div>
+    </div>
+    <div style="flex:1;background:#eff6ff;border:1.5px solid #bfdbfe;border-radius:12px;padding:10px 14px;">
+      <div style="font-size:22px;font-weight:900;color:#1e40af;">${PALLET_REGISTRY.length}</div>
+      <div style="font-size:11px;color:#64748b;font-weight:600;">ทั้งหมด</div>
+    </div>
+  `;
+
+  document.getElementById('registry-count').textContent = `${filtered.length} รายการ`;
+
+  if (filtered.length === 0) {
+    document.getElementById('registry-list').innerHTML = `<div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-text">ไม่พบข้อมูล</div></div>`;
+    return;
+  }
+
+  document.getElementById('registry-list').innerHTML = filtered.map(p => `
+    <div class="reg-item ${!p.active ? 'inactive' : ''}">
+      ${!p.active ? '<div class="inactive-overlay"></div>' : ''}
+      <div class="reg-top">
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span class="reg-code">${p.code}</span>
+          ${!p.active ? '<span class="reg-inactive-tag">ยกเลิกแล้ว</span>' : ''}
+        </div>
+        <span class="status-badge ${p.active ? 'status-reg-active' : 'status-reg-inactive'}" style="font-size:11px;">
+          ${p.active ? '🟢 ใช้งาน' : '⚫ ยกเลิก'}
+        </span>
+      </div>
+      <div class="reg-meta">
+        <div class="reg-meta-item"><div class="reg-key">ประเภท</div><div class="reg-val">${p.type.includes('แมนนวล') ? '🔵 แมนนวล' : '⚡ ไฟฟ้า'}</div></div>
+        <div class="reg-meta-item"><div class="reg-key">พิกัดยก</div><div class="reg-val">${p.capacity}</div></div>
+        <div class="reg-meta-item"><div class="reg-key">สถานที่</div><div class="reg-val">${p.location}</div></div>
+        <div class="reg-meta-item"><div class="reg-key">วันที่เริ่ม</div><div class="reg-val">${p.startDate || '-'}</div></div>
+      </div>
+      ${p.notes ? `<div class="reg-note">📝 ${p.notes}</div>` : ''}
+      <div class="reg-actions">
+        <button class="reg-btn" onclick="openEditPallet('${p.code}')">✏️ แก้ไข</button>
+        ${p.active
+          ? `<button class="reg-btn danger" onclick="openDeactivate('${p.code}')">🚫 ยกเลิกใช้งาน</button>`
+          : `<button class="reg-btn success" onclick="reactivatePallet('${p.code}')">✅ เปิดใช้งานอีกครั้ง</button>`
+        }
+        ${p.active ? `<button class="reg-btn" onclick="startInspect('${p.code}')">📋 ตรวจ</button>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+let addPalletMode = 'add'; // 'add' | 'edit'
+let editPalletKey = null;
+
+function openAddPallet() {
+  addPalletMode = 'add';
+  editPalletKey = null;
+  document.getElementById('add-modal-title').textContent = '➕ เพิ่มแฮนด์ลิฟท์ใหม่';
+  document.getElementById('ap-code').value = '';
+  document.getElementById('ap-code').disabled = false;
+  document.getElementById('ap-type').value = '';
+  document.getElementById('ap-capacity').value = '';
+  document.getElementById('ap-location').value = '';
+  document.getElementById('ap-startdate').value = new Date().toISOString().slice(0,10);
+  document.getElementById('ap-notes').value = '';
+  document.getElementById('ap-save-btn').textContent = '💾 บันทึกเพิ่ม';
+  document.getElementById('overlay-add-pallet').classList.add('open');
+}
+
+function openEditPallet(code) {
+  const p = PALLET_REGISTRY.find(r => r.code === code);
+  if (!p) return;
+  addPalletMode = 'edit';
+  editPalletKey = code;
+  document.getElementById('add-modal-title').textContent = '✏️ แก้ไขข้อมูล';
+  document.getElementById('ap-code').value = p.code;
+  document.getElementById('ap-code').disabled = true;
+  document.getElementById('ap-type').value = p.type;
+  document.getElementById('ap-capacity').value = p.capacity;
+  document.getElementById('ap-location').value = p.location;
+  document.getElementById('ap-startdate').value = p.startDate || '';
+  document.getElementById('ap-notes').value = p.notes || '';
+  document.getElementById('ap-save-btn').textContent = '💾 บันทึกการแก้ไข';
+  document.getElementById('overlay-add-pallet').classList.add('open');
+}
+
+function savePallet() {
+  const code = document.getElementById('ap-code').value.trim().toUpperCase();
+  const type = document.getElementById('ap-type').value;
+  const capacity = document.getElementById('ap-capacity').value;
+  const location = document.getElementById('ap-location').value.trim().toUpperCase();
+  const startDate = document.getElementById('ap-startdate').value;
+  const notes = document.getElementById('ap-notes').value.trim();
+
+  if (!code) { alert('กรุณากรอกรหัสแฮนด์ลิฟท์'); return; }
+  if (!type) { alert('กรุณาเลือกประเภท'); return; }
+  if (!capacity) { alert('กรุณาเลือกพิกัดยก'); return; }
+  if (!location) { alert('กรุณากรอกสถานที่'); return; }
+
+  if (addPalletMode === 'add') {
+    if (PALLET_REGISTRY.find(r => r.code === code)) {
+      alert(`รหัส ${code} มีอยู่ในระบบแล้ว`); return;
+    }
+    PALLET_REGISTRY.push({ code, type, capacity, location, startDate, notes, active: true });
+    showToast(`✅ เพิ่ม ${code} สำเร็จ`);
+  } else {
+    const idx = PALLET_REGISTRY.findIndex(r => r.code === editPalletKey);
+    if (idx === -1) return;
+    PALLET_REGISTRY[idx] = { ...PALLET_REGISTRY[idx], type, capacity, location, startDate, notes };
+    showToast(`✏️ แก้ไข ${editPalletKey} สำเร็จ`);
+  }
+
+  PALLETS = getPALLETS();
+  closeAddPallet();
+  renderRegistry();
+}
+
+function closeAddPallet() {
+  document.getElementById('overlay-add-pallet').classList.remove('open');
+}
+
+let deactivateCode = null;
+function openDeactivate(code) {
+  deactivateCode = code;
+  const p = PALLET_REGISTRY.find(r => r.code === code);
+  document.getElementById('deact-title').textContent = `🚫 ยกเลิกการใช้งาน`;
+  document.getElementById('deact-sub').textContent = code;
+  document.getElementById('deact-body').innerHTML = `
+    <div style="text-align:center;padding:10px 0 20px;">
+      <div style="font-size:52px;margin-bottom:12px;">⚠️</div>
+      <div style="font-weight:800;font-size:17px;color:#1e293b;margin-bottom:6px;">ยืนยันการยกเลิกใช้งาน?</div>
+      <div style="font-family:'JetBrains Mono',monospace;font-weight:700;color:#1e40af;font-size:15px;margin-bottom:6px;">${code}</div>
+      <div style="color:#64748b;font-size:13px;margin-bottom:20px;">${p.location} · ${p.capacity}</div>
+      <div class="form-group" style="text-align:left;">
+        <label class="form-label">เหตุผลที่ยกเลิก</label>
+        <textarea id="deact-reason" rows="2" placeholder="เช่น ชำรุด, เลิกใช้งาน, ส่งซ่อม..."></textarea>
+      </div>
+      <div class="form-group" style="text-align:left;">
+        <label class="form-label">วันที่ยกเลิก</label>
+        <input type="date" id="deact-date" value="${new Date().toISOString().slice(0,10)}">
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-outline" style="font-size:14px;" onclick="closeDeactivate()">ยกเลิก</button>
+      <button class="btn btn-danger" style="font-size:14px;" onclick="confirmDeactivate()">🚫 ยืนยันยกเลิก</button>
+    </div>
+  `;
+  document.getElementById('overlay-deactivate').classList.add('open');
+}
+
+function confirmDeactivate() {
+  const reason = document.getElementById('deact-reason').value.trim();
+  const date = document.getElementById('deact-date').value;
+  const idx = PALLET_REGISTRY.findIndex(r => r.code === deactivateCode);
+  if (idx === -1) return;
+  PALLET_REGISTRY[idx].active = false;
+  PALLET_REGISTRY[idx].inactiveDate = date;
+  PALLET_REGISTRY[idx].inactiveReason = reason;
+  PALLET_REGISTRY[idx].notes = reason ? `[ยกเลิก ${date}] ${reason}` : `[ยกเลิก ${date}]`;
+  PALLETS = getPALLETS();
+  closeDeactivate();
+  renderRegistry();
+  showToast(`🚫 ยกเลิก ${deactivateCode} แล้ว`);
+}
+
+function closeDeactivate() {
+  document.getElementById('overlay-deactivate').classList.remove('open');
+}
+
+function reactivatePallet(code) {
+  const idx = PALLET_REGISTRY.findIndex(r => r.code === code);
+  if (idx === -1) return;
+  PALLET_REGISTRY[idx].active = true;
+  PALLET_REGISTRY[idx].inactiveDate = null;
+  PALLET_REGISTRY[idx].inactiveReason = null;
+  PALLET_REGISTRY[idx].notes = '';
+  PALLETS = getPALLETS();
+  renderRegistry();
+  showToast(`✅ เปิดใช้งาน ${code} อีกครั้งแล้ว`);
+}
+
+// ========== TOAST ==========
+function showToast(msg) {
+  let t = document.getElementById('toast-msg');
+  if (!t) {
+    t = document.createElement('div');
+    t.id = 'toast-msg';
+    t.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 22px;border-radius:30px;font-size:13px;font-weight:700;font-family:Sarabun,sans-serif;z-index:9999;box-shadow:0 8px 24px rgba(0,0,0,0.3);transition:opacity 0.3s;white-space:nowrap;';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.style.opacity = '1';
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => { t.style.opacity = '0'; }, 2500);
+}
+
+// ========== INIT ==========
+renderHome();
+document.querySelectorAll('.nav-btn')[0].classList.add('active');
+</script>
+</body>
+</html>
